@@ -35,8 +35,8 @@ import { createUsuariosService } from './modules/usuarios/usuarios.service.js';
 export function createApp({ prisma, cfg, defensa, mail, ocr = null, logger = console }) {
   const app = express();
   app.disable('x-powered-by');
-  // Detrás del proxy de la plataforma (HTTPS) hace falta confiar en él para ver la IP real del cliente.
-  if (cfg.trustProxy) app.set('trust proxy', cfg.trustProxy);
+  // Detrás del proxy de Render (HTTPS) hace falta confiar en él para que express-rate-limit lea la IP real.
+  app.set('trust proxy', cfg.trustProxy || 1);
   // 'upgrade-insecure-requests' solo en producción (HTTPS); en local rompería la carga por http://localhost.
   app.use(helmet({ contentSecurityPolicy: { useDefaults: true, directives: { 'upgrade-insecure-requests': cfg.isProduction ? [] : null } } }));
   app.use(cors({ origin: cfg.corsOrigins, credentials: true }));
