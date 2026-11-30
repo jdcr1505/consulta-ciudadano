@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { get } from '../api/client.js';
 import { useAuth, leerIdentificacionRecordada } from '../auth/AuthContext.jsx';
+import { BandaSimulacion } from '../components/Layout.jsx';
 import { Aviso, Boton } from '../components/ui.jsx';
-import Guilloche, { Sello } from '../components/Guilloche.jsx';
+import Guilloche from '../components/Guilloche.jsx';
 
 export default function Login() {
   const { login } = useAuth();
@@ -32,7 +33,7 @@ export default function Login() {
 
   async function enviar(e) {
     e.preventDefault();
-    if (servidor !== 'listo') return;
+    if (servidor === 'cargando') return;
     setGeneral('');
     const faltan = {};
     if (!identificacion.trim()) faltan.identificacion = 'La identificación es obligatoria';
@@ -52,77 +53,76 @@ export default function Login() {
 
   return (
     <div className="login">
-      <section className="login-marca">
-        <Guilloche ancho={900} alto={900} lineas={46} opacidad={0.14} fase={0.6} />
-        <div className="login-marca-texto">
-          <Sello tam={52} />
+      <Guilloche ancho={1600} alto={900} lineas={44} color="#a855f7" opacidad={0.22} fase={0.6} grosor={0.9} />
+      <BandaSimulacion />
+
+      <form className="login-card" onSubmit={enviar} noValidate aria-label="Inicio de sesión">
+        <header className="login-cabecera">
           <p className="entidad">Registraduría Konrad Lorenz</p>
           <h1>Sistema de Consulta Ciudadano</h1>
-          <p>Administración de ciudadanos, solicitudes de acceso, usuarios y roles de la fuerza pública.</p>
-        </div>
-      </section>
-      <section className="login-form">
-        <form onSubmit={enviar} noValidate aria-label="Inicio de sesión">
-          <h2>Ingreso al sistema</h2>
           <p className="login-subtitulo">Ingresa tus credenciales administrativas para continuar.</p>
-          {general && <Aviso tipo="error">{general}</Aviso>}
-          <div className="campo">
-            <label htmlFor="identificacion">Número de identificación</label>
-            <input
-              id="identificacion"
-              className="id-grande"
-              inputMode="numeric"
-              autoComplete="username"
-              placeholder="Ej. 1000000001"
-              value={identificacion}
-              onChange={(e) => setIdentificacion(e.target.value)}
-              aria-invalid={errores.identificacion ? true : undefined}
-            />
-            {errores.identificacion && <p className="error-campo" role="alert">{errores.identificacion}</p>}
-          </div>
-          <div className="campo">
-            <label htmlFor="password">Contraseña</label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              aria-invalid={errores.password ? true : undefined}
-            />
-            {errores.password && <p className="error-campo" role="alert">{errores.password}</p>}
-          </div>
-          <label className="check">
-            <input type="checkbox" checked={recordar} onChange={(e) => setRecordar(e.target.checked)} />
-            <span>Recordar mi identificación en este equipo <small>(nunca se guarda la contraseña)</small></span>
-          </label>
+        </header>
 
-          <div
-            className={`estado-servidor estado-${servidor}`}
-            role="status"
-            onClick={servidor === 'error' ? verificarServidor : undefined}
-          >
-            <div className="estado-servidor-fila">
-              <span className="estado-dot" aria-hidden="true" />
-              <span>
-                {servidor === 'cargando' && 'Iniciando servidor… (puede tardar ~40 s)'}
-                {servidor === 'listo' && 'Servidor conectado · Todo listo'}
-                {servidor === 'error' && 'Sin conexión · Haz clic aquí para reintentar'}
-              </span>
+        {general && <Aviso tipo="error">{general}</Aviso>}
+
+        <div className="campo">
+          <label htmlFor="identificacion">Número de identificación</label>
+          <input
+            id="identificacion"
+            className="id-grande"
+            inputMode="numeric"
+            autoComplete="username"
+            placeholder="Ej. 1000000001"
+            value={identificacion}
+            onChange={(e) => setIdentificacion(e.target.value)}
+            aria-invalid={errores.identificacion ? true : undefined}
+          />
+          {errores.identificacion && <p className="error-campo" role="alert">{errores.identificacion}</p>}
+        </div>
+
+        <div className="campo">
+          <label htmlFor="password">Contraseña</label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            aria-invalid={errores.password ? true : undefined}
+          />
+          {errores.password && <p className="error-campo" role="alert">{errores.password}</p>}
+        </div>
+
+        <label className="check">
+          <input type="checkbox" checked={recordar} onChange={(e) => setRecordar(e.target.checked)} />
+          <span>Recordar mi identificación en este equipo <small>(nunca se guarda la contraseña)</small></span>
+        </label>
+
+        <div
+          className={`estado-servidor estado-${servidor}`}
+          role="status"
+          onClick={servidor === 'error' ? verificarServidor : undefined}
+        >
+          <div className="estado-servidor-fila">
+            <span className="estado-dot" aria-hidden="true" />
+            <span>
+              {servidor === 'cargando' && 'Iniciando servidor… (puede tardar ~40 s)'}
+              {servidor === 'listo' && 'Servidor conectado · Todo listo'}
+              {servidor === 'error' && 'Sin conexión · Haz clic aquí para reintentar'}
+            </span>
+          </div>
+          {servidor === 'cargando' && (
+            <div className="barra-progreso" aria-hidden="true">
+              <div className="barra-progreso-fill" />
             </div>
-            {servidor === 'cargando' && (
-              <div className="barra-progreso" aria-hidden="true">
-                <div className="barra-progreso-fill" />
-              </div>
-            )}
-          </div>
+          )}
+        </div>
 
-          <Boton type="submit" cargando={enviando} disabled={servidor !== 'listo'}>
-            {servidor === 'cargando' ? 'Esperando servidor…' : 'Ingresar'}
-          </Boton>
-        </form>
-      </section>
+        <Boton type="submit" cargando={enviando} disabled={servidor === 'cargando'}>
+          {servidor === 'cargando' ? 'Esperando servidor…' : 'Ingresar'}
+        </Boton>
+      </form>
     </div>
   );
 }

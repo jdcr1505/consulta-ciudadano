@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { get } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Guilloche, { Sello } from './Guilloche.jsx';
 import { Icono } from './icons.jsx';
@@ -16,7 +18,31 @@ const NAV = [
 ];
 
 export function BandaSimulacion() {
-  return null;
+  const [sim, setSim] = useState(null);
+
+  useEffect(() => {
+    let activo = true;
+    get('/info')
+      .then((d) => { if (activo) setSim(d?.simulaciones ?? null); })
+      .catch(() => {});
+    return () => { activo = false; };
+  }, []);
+
+  if (!sim) return null;
+
+  const activas = [
+    sim.datos && 'datos ficticios',
+    sim.defensa && 'validación de Defensa simulada',
+    sim.correo && 'correo simulado',
+  ].filter(Boolean);
+
+  if (!activas.length) return null;
+
+  return (
+    <div className="banda-simulacion" role="note">
+      Entorno de demostración con {activas.join(', ')}.
+    </div>
+  );
 }
 
 const TITULOS = {
